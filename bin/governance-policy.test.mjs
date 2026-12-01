@@ -16,15 +16,15 @@ test("AGENTS.md assigns six governance domains and defines their precedence", as
   const expectedRows = [
     ["AGENTS.md", /安全境界.*承認.*開始.*方針変更/],
     ["skills/branch-worktree-naming/SKILL.md", /命名/],
-    ["skills/git/SKILL.md", /Git.*(?:merge|マージ).*cleanup|後片付け/],
-    ["skills/task_common/SKILL.md", /1\s*タスク\s*=\s*1\s*PR/],
+    ["skills/git/SKILL.md", /Git.*(?:merge|マージ).*cleanup.*1\s*タスク\s*=\s*1\s*PR/],
+    ["skills/task-orchestration-from-parent/SKILL.md", /親.*タスク進行/],
     ["skills/task-flow-non-speckit/SKILL.md", /specs\/flow/],
     ["skills/workflow/SKILL.md", /開発.*TDD|TDD.*開発/],
   ];
 
   assert.equal(rows.length, expectedRows.length + 1, "The table should have one header and six domain rows");
   for (const [authority, domain] of expectedRows) {
-    const row = rows.find(line => line.includes(`| \`${authority}\` |`));
+    const row = rows.find(line => line.split("|")[2]?.trim() === `\`${authority}\``);
     assert.ok(row, `The table should name ${authority} as an authority`);
     assert.match(row, domain, `${authority} should own its stated domain`);
   }
@@ -44,15 +44,13 @@ test("AGENTS.md assigns six governance domains and defines their precedence", as
   assert.match(agents, /AGENTS\.md.*安全境界[\s\S]*個別規則はこの安全境界を緩和/);
 });
 
-test("task_common and task-flow defer merge and cleanup procedures to the Git authority", async () => {
-  const [taskCommon, taskFlow, git] = await Promise.all([
-    readDocument("skills/task_common/SKILL.md"),
+test("task-flow defers merge and cleanup procedures to the Git authority", async () => {
+  const [taskFlow, git] = await Promise.all([
     readDocument("skills/task-flow-non-speckit/SKILL.md"),
     readDocument("skills/git/SKILL.md"),
   ]);
 
-  assert.match(taskCommon, /skills\/git\/SKILL\.md/);
-  assert.ok(!/mainへマージして、mainを更新しますか|worktreeがclean|worktree.{0,20}(?:clean確認|cleanである|削除)|マージ済み/.test(taskCommon), "task_common should defer merge and cleanup details");
+  assert.match(git, /1\s*タスク\s*=\s*1\s*PR/);
   assert.match(taskFlow, /skills\/git\/SKILL\.md/);
   assert.match(taskFlow, /タスクファイル.{0,40}done.{0,80}(?:最終完了|lifecycle)/s);
   assert.match(taskFlow, /main.{0,30}(?:マージ|merge).{0,100}worktree/s);
@@ -69,7 +67,7 @@ test("task_common and task-flow defer merge and cleanup procedures to the Git au
 
 test("AGENTS.md keeps start approval and safety boundaries explicit", async () => {
   const agents = await readDocument("AGENTS.md");
-  const taskCommon = await readDocument("skills/task_common/SKILL.md");
+  const git = await readDocument("skills/git/SKILL.md");
   const cleanupException = agents.split(/\r?\n/).find(line => line.startsWith("- 通常worktree削除"));
 
   assert.match(agents, /方針.{0,30}(?:了承|決定).{0,40}(?:開始|着手).{0,30}(?:指示|みなさない)/);
@@ -80,5 +78,5 @@ test("AGENTS.md keeps start approval and safety boundaries explicit", async () =
   assert.ok(cleanupException, "AGENTS.md should state the normal worktree cleanup exception");
   assert.match(cleanupException, /通常worktree削除.*PR.*mainへマージ済み.*作業内容の保全.*clean.*branchを保持.*既承認の例外.*必ず実施.*追加承認不要.*skills\/git\/SKILL\.md/);
   assert.match(agents, /--force.{0,30}(?:worktree|削除).{0,30}個別承認/);
-  assert.match(taskCommon, /skills\/workflow\/SKILL\.md/);
+  assert.match(git, /skills\/workflow\/SKILL\.md/);
 });

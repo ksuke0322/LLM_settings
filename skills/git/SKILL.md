@@ -1,9 +1,23 @@
 ---
 name: git-workflow-safety
-description: Git 操作（ブランチ作成、コミット、push、PR 作成）を行うときに必ず適用するルール集。main 直push禁止、force push 禁止（例外は単独PRブランチでの --force-with-lease のみ）、Conventional Commits、1コミット=1意図、PR の Why/What/How/Risk 記載、secrets・生成物・巨大バイナリのコミット禁止を強制する。
+description: 1 タスク = 1 PR の実行単位と、Git 操作（ブランチ作成、コミット、push、PR 作成）を行うときに必ず適用するルール集。main 直push禁止、force push 禁止（例外は単独PRブランチでの --force-with-lease のみ）、Conventional Commits、1コミット=1意図、PR の Why/What/How/Risk 記載、secrets・生成物・巨大バイナリのコミット禁止を強制する。
 ---
 
 # git 操作ルール
+
+## 1 タスク = 1 PR
+
+- 1 タスク = 1 PR を原則とし、複数タスクをまとめて実行しない
+- 各タスクは専用の worktree（とブランチ）を作ってから作業を始める
+- コード変更は `skills/workflow/SKILL.md` の開発ワークフロー（TDD）に従う
+- `specs/flow` 固有の task lifecycle は `task-flow-non-speckit` を正本とする
+
+## ブランチの作成
+
+- ベースブランチを最新化してから切る（例: git fetch → origin/main から作成）
+  - ベースは通常 main。他のブランチに依存する場合はそのブランチをベースにし、同様に最新化する
+- 作成前に現状の差分を確認し（git status, git diff）、不要な変更が含まれていないことを確かめる
+  - 変更がある場合は、一時コミットするか、タグ付きの stash にしてから切る
 
 ## 命名規則
 

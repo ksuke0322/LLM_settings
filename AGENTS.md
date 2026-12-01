@@ -21,8 +21,8 @@
 | 領域 | 正本 | 参照先 | 優先順位 |
 |---|---|---|---|
 | 安全境界・承認・開始・方針変更 | `AGENTS.md` | `skills/workflow/SKILL.md`、`skills/task-flow-non-speckit/SKILL.md` | 安全境界、正本、参照先 |
-| 命名 | `skills/branch-worktree-naming/SKILL.md` | `skills/git/SKILL.md`、`skills/task_common/SKILL.md` | 安全境界、正本、参照先 |
-| Git 安全・merge・cleanup | `skills/git/SKILL.md` | `AGENTS.md`、`skills/task_common/SKILL.md`、`skills/task-flow-non-speckit/SKILL.md` | 安全境界、正本、参照先 |
-| 1 タスク = 1 PR | `skills/task_common/SKILL.md` | `skills/git/SKILL.md` | 安全境界、正本、参照先 |
-| `specs/flow` lifecycle | `skills/task-flow-non-speckit/SKILL.md` | `skills/task_common/SKILL.md`、`skills/git/SKILL.md` | 安全境界、正本、参照先 |
-| 開発・TDD | `skills/workflow/SKILL.md` | `skills/task_common/SKILL.md` | 安全境界、正本、参照先 |
+| 命名 | `skills/branch-worktree-naming/SKILL.md` | `skills/git/SKILL.md` | 安全境界、正本、参照先 |
+| Git 安全・merge・cleanup・1 タスク = 1 PR | `skills/git/SKILL.md` | `AGENTS.md`、`skills/task-flow-non-speckit/SKILL.md` | 安全境界、正本、参照先 |
+| 親のタスク進行・委任 | `skills/task-orchestration-from-parent/SKILL.md` | `skills/git/SKILL.md`、`skills/workflow/SKILL.md`、`references/delegate-policy.md` | 安全境界、正本、参照先 |
+| `specs/flow` lifecycle | `skills/task-flow-non-speckit/SKILL.md` | `skills/git/SKILL.md` | 安全境界、正本、参照先 |
+| 開発・TDD | `skills/workflow/SKILL.md` | `skills/git/SKILL.md` | 安全境界、正本、参照先 |
