@@ -397,8 +397,8 @@
       "origin": "unknown",
       "source": null,
       "category": "git workflow",
-      "trigger": "Git 操作（ブランチ作成、コミット、push、PR 作成）を行うときに必ず適用するルール集。main 直push禁止、force push 禁止（例外は単独PRブランチでの --force-with-lease のみ）、Conventional Commits、1コミット=1意図、PR の Why/What/How/Risk 記載、secrets・生成物・巨大バイナリのコミット禁止を強制する。",
-      "responsibility": "ブランチ、commit、push、PR の安全な進め方と禁止事項を定める。",
+      "trigger": "1 タスク = 1 PR の実行単位と、Git 操作（ブランチ作成、コミット、push、PR 作成）を行うときに必ず適用するルール集。main 直push禁止、force push 禁止（例外は単独PRブランチでの --force-with-lease のみ）、Conventional Commits、1コミット=1意図、PR の Why/What/How/Risk 記載、secrets・生成物・巨大バイナリのコミット禁止を強制する。",
+      "responsibility": "1 task = 1 PR とブランチ作成の方針、ブランチ、commit、push、PR の安全な進め方と禁止事項を定める。",
       "related": null,
       "conflicts": null,
       "updatePolicy": "由来が未確認のため不明。編集前に由来と更新方針を確認する。",
@@ -1028,11 +1028,9 @@
       "origin": "unknown",
       "source": null,
       "category": "task management",
-      "trigger": "\"`specs/flow` で管理する作業タスクに限定して利用する。`specs/flow` 運用時の task lifecycle 専用 skill として、タスク分割基準、ステータス定義、done 条件、worktree 運用、記述テンプレの前提を適用する。repo-wide の 1 task = 1 PR 方針そのものは `single-task-pr-policy` を参照する。\"",
+      "trigger": "\"`specs/flow` で管理する作業タスクに限定して利用する。`specs/flow` 運用時の task lifecycle 専用 skill として、タスク分割基準、ステータス定義、done 条件、worktree 運用、記述テンプレの前提を適用する。repo-wide の 1 task = 1 PR 方針そのものは `git-workflow-safety`（skills/git） を参照する。\"",
       "responsibility": "specs/flow で管理する作業の分割・状態・完了条件・worktree 運用を定める。",
-      "related": [
-        "single-task-pr-policy"
-      ],
+      "related": ["git-workflow-safety"],
       "conflicts": null,
       "updatePolicy": "由来が未確認のため不明。編集前に由来と更新方針を確認する。",
       "status": "unknown",
@@ -1083,35 +1081,37 @@
       }
     },
     {
-      "name": "single-task-pr-policy",
-      "directory": "task_common",
-      "origin": "unknown",
+      "name": "task-orchestration-from-parent",
+      "directory": "task-orchestration-from-parent",
+      "origin": "local",
       "source": null,
       "category": "delivery governance",
-      "trigger": "repo 全体で共通に適用する 1 タスク = 1 PR 方針。複数タスクを同一 PR にまとめないこと、作業開始前に専用ブランチを切ること、ブランチ作成前の差分確認、TDD ワークフロー参照、Git / PR 安全ルール参照、worktree 作業終了時の main 取り込み確認を定義する。`specs/flow` 固有の task lifecycle や worktree の詳細な作成・削除手順は扱わない。",
-      "responsibility": "1 task = 1 PR の方針、専用ブランチ、TDD・Git 安全ルール参照と完了時の確認を定める。",
+      "trigger": "親（Claude）が複数のタスクを順に進めるときの作業の流れ。分解、1本ずつの直列実行、Codex への委任、親の検証、PR・マージ・片付け、記録の更新、再開時の見直しを定める。実装の手順（TDD）・Git の安全・命名・1タスク1PR は既存の skill を参照し、ここでは重ねて書かない。単発の質問や数分で終わる修正には使わない。",
+      "responsibility": "親が複数タスクを直列に進める流れ（分解・委任・親の検証・PR・片付け・記録・見直し）を定める。",
       "related": [
+        "git-workflow-safety",
         "tdd-approved-workflow",
-        "git-workflow-safety"
+        "branch-worktree-naming",
+        "task-progress-dashboard"
       ],
       "conflicts": null,
-      "updatePolicy": "由来が未確認のため不明。編集前に由来と更新方針を確認する。",
-      "status": "unknown",
+      "updatePolicy": "ローカルで作成。編集はユーザー承認のうえ PR で行う。",
+      "status": "active",
       "version": null,
       "verification": {
-        "skillFile": "skills/task_common/SKILL.md",
+        "skillFile": "skills/task-orchestration-from-parent/SKILL.md",
         "nameEvidence": "frontmatter.name",
         "triggerEvidence": "frontmatter.description",
         "responsibilityEvidence": "SKILL.md のタイトルと冒頭説明",
         "categoryEvidence": "frontmatter.description とタイトルから分類",
         "provenance": {
-          "status": "unknown",
-          "reason": ".skill-lock.json に対応キーがなく、由来は独立確認していない。"
+          "status": "local",
+          "reason": "2026-12-01 に stock-analysis の親ワークフローから一般化して作成。"
         },
         "relationshipEvidence": "SKILL.md に明示された Skill 間参照のみ記録。",
         "conflictEvidence": "unknown; Skill 間の競合を体系的には監査していない。",
         "lifecycleEvidence": "unknown; 利用状態や所有者の判断を確認していない。",
-        "reviewedAt": "2026-10-03"
+        "reviewedAt": "2026-12-01"
       }
     },
     {

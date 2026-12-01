@@ -1,11 +1,11 @@
 ---
 name: task-flow-non-speckit
-description: "`specs/flow` で管理する作業タスクに限定して利用する。`specs/flow` 運用時の task lifecycle 専用 skill として、タスク分割基準、ステータス定義、done 条件、worktree 運用、記述テンプレの前提を適用する。repo-wide の 1 task = 1 PR 方針そのものは `single-task-pr-policy` を参照する。"
+description: "`specs/flow` で管理する作業タスクに限定して利用する。`specs/flow` 運用時の task lifecycle 専用 skill として、タスク分割基準、ステータス定義、done 条件、worktree 運用、記述テンプレの前提を適用する。repo-wide の 1 task = 1 PR 方針そのものは `git-workflow-safety`（skills/git）を参照する。"
 ---
 
 # Task Flow
 
-`specs/flow/` 内のタスク lifecycle と worktree 運用に適用する。通常の開発タスク全般には広げない。安全境界、開始指示、承認の正本は `AGENTS.md` とする。Git / PR / merge / cleanup の具体手順は `skills/git/SKILL.md`、repo-wide の 1 task = 1 PR は `skills/task_common/SKILL.md` に従う。
+`specs/flow/` 内のタスク lifecycle と worktree 運用に適用する。通常の開発タスク全般には広げない。安全境界、開始指示、承認の正本は `AGENTS.md` とする。Git / PR / merge / cleanup の具体手順と repo-wide の 1 task = 1 PR は `skills/git/SKILL.md` に従う。
 
 ## コア方針
 
