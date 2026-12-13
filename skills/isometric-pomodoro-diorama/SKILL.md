@@ -50,8 +50,17 @@ T=<theme>                                              # テーマ名（英小�
 W=~/Documents/image-to-3d/diorama/$T                   # 3D・レンダー・動画の出力（worktree の外に置く）
 IMG=$W/images                                          # 生成画像（資産ごとのフォルダ）
 REC=$REPO/specs/experiments/results/image-to-3d-202610/themes/$T.md   # このテーマの制作記録
-Q=$SK/scripts/queue_run.py                              # 重い処理の順番待ち（並列制作のとき必須）
+Q=$SK/scripts/queue_run.py                              # Blender・3D 化は必ずこれを通す（保存先の確認・一時ファイルの行き先・順番待ち）
 ```
+
+**保存先は共有ディスク「TP-Share」**（2026-12-13 に内蔵から移行）。`~/Documents/image-to-3d/diorama` は `/Volumes/TP-Share/IsometricPomodoro/diorama` へのリンクなので、パスの書き方は変わらない。
+
+- 制作を始める前に `python3 $SK/scripts/storage.py` を実行する。`STORAGE NG` なら何も作らず、ユーザーに接続を頼む。`mkdir -p` などで内蔵に代わりの保存先を作らない。
+- Blender と 3D 化は必ず `$Q light --`／`$Q render --`／`$Q trellis --` を通す。始める直前に接続・書き込み・空き容量を確かめ、一時ファイルを TP-Share の `IsometricPomodoro/tmp` に置く。直接動かすと、未接続のとき一時ファイルが黙って内蔵の `/tmp` に書かれ、Blender は失敗しても終了コード 0 を返す。
+- 途中で通信が切れたら、その描画を最初からやり直す。終わったら終了コードだけでなく、動画の検査（12）で 300 コマあることを必ず確かめる。
+- 書き込みは約 6.6MB/秒（2026-12-13 実測）。300MB の `.blend` の保存に約 50 秒、300 コマ 2 本同時の描画に約 35 分（内蔵では約 28 分）かかる。
+- `TP-Share` のほかのフォルダには触らない。`._` で始まるファイルは macOS が付ける付属情報なので、数えたり読んだりしない。
+- AI モデル、`~/work/image-to-3d` の道具・順番待ち・3D 化のログは内蔵に置いたまま。
 
 | 場所 | 中身 | Git |
 |---|---|---|
@@ -246,7 +255,7 @@ Q=$SK/scripts/queue_run.py                              # 重い処理の順番�
      --output $W/shell/base-s$s.glb --seed $s --no-cascade --steps 8 --target-faces 200000 --texture-size 1024 \
      > ~/work/image-to-3d/logs/$T-base-s$s.log 2>&1); done
    ```
-3. 計測する: `$B -b --factory-startup -P $S/base_quality.py -- $W/shell/base-s7.glb $W/shell/q-s7`（42 も同様）。
+3. 計測する: `$Q light -- $B -b --factory-startup -P $S/base_quality.py -- $W/shell/base-s7.glb $W/shell/q-s7`（42 も同様）。
 4. 選ぶ: `metrics.json` の `boundary_edges_per_1k` が 50 以下、`dark_texel_share` が 0 のものから、灰色の拡大図（出力の PNG）でささくれが少ない方。両方とも不合格なら、シードを 1 つ足す（例 3、出力 `base-s3.glb`）。それでも不合格なら器の画像を作り直す。選んだ GLB を `SHELL` に入れる。
 5. 上面が芝のように細かな質感の器は、灰色の図で上面が毛羽立った凹凸になり、`boundary_edges_per_1k` が 200〜350 に跳ねる。プロンプトで「毛並みなし」と頼んでも消えない（温室 2026-11-02、3 シード＋描き直し 2 回とも不合格）。器の画像の緑の画素だけを平らにする前処理を通してから 3D 化する: `$TR/.venv/bin/python $S/smooth_lawn.py BASEIMG.png BASEIMG-s.png`（温室では s42 が 54.6、上面は平らになり採用）。
 
@@ -347,7 +356,7 @@ for p in <part> ...; do cp $IMG/$T-$p/$T-$p-v1.png $W/parts/$p.png
 ### 9. 組み立てと静止画（親 → **停止点 2**）
 
 ```bash
-$B -b --factory-startup -P $S/assemble_theme.py -- $SHELL $S/dress_specs/$T.json \
+$Q light -- $B -b --factory-startup -P $S/assemble_theme.py -- $SHELL $S/dress_specs/$T.json \
   $S/layout_specs/$T.json $W/parts $W/still-v1 $MASTER > $W/still-v1.log 2>&1; grep -E "^ASSEMBLE|Error" $W/still-v1.log
 ```
 
@@ -372,7 +381,7 @@ $B -b --factory-startup -P $S/assemble_theme.py -- $SHELL $S/dress_specs/$T.json
 完成形の `scene.blend` から、クールごとに動きを付けて保存する（レンダーはしない。1 本 1 分ほど）。
 
 ```bash
-for c in 1 2 3 4; do $B -b --factory-startup $STILL/scene.blend -P $S/animate_theme.py -- \
+for c in 1 2 3 4; do $Q light -- $B -b --factory-startup $STILL/scene.blend -P $S/animate_theme.py -- \
   $S/layout_specs/$T.json $W/anim-v1/cool$c --cool $c --save 1 > $W/anim-v1/prep-c$c.log 2>&1; done
 ```
 - 裏で `--save` や確認レンダーを流している間は配置仕様の JSON を書き換えない。後から動き出した処理が書き換え後の JSON を読み、確認用の動画と `coolN.blend` で設定が食い違う（時計塔 2026-11-16、余韻のない `.blend` ができた）。
@@ -385,7 +394,7 @@ for c in 1 2 3 4; do $B -b --factory-startup $STILL/scene.blend -P $S/animate_th
 - クールの `steps` は空にできない（`IndexError` で止まる）。新しく現れる物がないクールには、小花の `scatter` など小さな step を 1 つ入れる（蝶々園 cool3）。
 - 保存した `.blend` を 30 フレームおきに間引きレンダーして、動きを確かめる（1 クール約 3 分）。
   ```bash
-  $B -b --factory-startup $W/anim-v1/cool$c/cool$c.blend -P $S/animate_theme.py -- $S/layout_specs/$T.json $W/check-c$c --every 30
+  $Q light -- $B -b --factory-startup $W/anim-v1/cool$c/cool$c.blend -P $S/animate_theme.py -- $S/layout_specs/$T.json $W/check-c$c --every 30
   ```
   クールごとに 10 コマを横に、クールを縦に並べた確認シートを作り（`tile=10x1` と `vstack`）、次を見る。
   - 各クールの 1 コマ目が、前のクールの最後のコマと同じ状態。
@@ -416,7 +425,7 @@ for c in 1 2 3 4; do $B -b --factory-startup $STILL/scene.blend -P $S/animate_th
 $Q render -- $B -b --factory-startup $W/anim-v1/cool$c/cool$c.blend -P $S/animate_theme.py -- $S/layout_specs/$T.json $W/anim-v1/cool$c
 ```
 
-- 保存済みの `.blend` は、動きを付け直さずそのままレンダーする（`scene["prepared"]`）。1 クール約 20 分、FLIP の水があるクールは約 30 分。Bash の `run_in_background` で全クールを順に走らせ、完了通知を待つ。`$Q render` は全セッション合わせて同時 2 本までに抑える（待っている間は 1 分ごとに `QUEUE waiting` が出る。空き状況は `$Q --status`）。
+- 保存済みの `.blend` は、動きを付け直さずそのままレンダーする（`scene["prepared"]`）。1 クール約 20 分（TP-Share に 2 本同時で約 35 分）、FLIP の水があるクールは約 30 分。Bash の `run_in_background` で全クールを順に走らせ、完了通知を待つ。`$Q render` は全セッション合わせて同時 2 本までに抑える（待っている間は 1 分ごとに `QUEUE waiting` が出る。空き状況は `$Q --status`）。
 - クールごとに検査する。どれか 1 つでも違えば不合格。
   ```bash
   ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,codec_name,pix_fmt,nb_frames -of csv=p=0 $M
