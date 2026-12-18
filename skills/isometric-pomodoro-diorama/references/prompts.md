@@ -19,6 +19,7 @@ Three-quarter elevated orthographic view, the whole diorama visible and centered
 
 - 主役は 1 つ。周りの物は 3〜7 個にする（多いと配置で埋もれる）。
 - 主役が動く機構（羽根・水車など）を持つなら、Theme にその向きを書く（例: sails facing front-right）。
+- 乗り物や道具に顔を付けない（`friendly face` などと書かない）。機関車に顔が付き、既存の有名キャラクターに似た（車庫 master v1、2026-12-13）。
 
 ## 2. 土台の器（KIND=base、参照 = マスター画像、透過）
 
