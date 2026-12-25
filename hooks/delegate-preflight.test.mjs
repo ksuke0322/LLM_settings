@@ -142,3 +142,20 @@ test("policy avoids MCP instructions and keeps delegation under parent control",
   assert.match(context, /BLOCKED/u);
   assert.doesNotMatch(context, /PARTIAL/u);
 });
+
+test("both parents follow the orchestration skill only for multi-step work", async () => {
+  for (const session_id of ["codex-session", "claude-session"]) {
+    const context = await assertSharedPromptContext({
+      session_id,
+      hook_event_name: "UserPromptSubmit",
+      prompt: "複数工程の作業",
+    });
+    const line = context.split("\n").find(value => value.includes("task-orchestration-from-parent"));
+
+    assert.ok(line);
+    assert.match(line, /複数タスク・工程.*着手前.*読み従う/u);
+    assert.match(line, /読込済みなら再読不要.*要約後は読み直す/u);
+    assert.match(line, /質問・数分の単発修正は対象外/u);
+    assert.doesNotMatch(line, /Claude親|Codex親/u);
+  }
+});

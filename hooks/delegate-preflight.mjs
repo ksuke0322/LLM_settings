@@ -10,6 +10,7 @@ await drainStdin();
 const additionalContext = `
 Delegate preflight:
 - 質問だけなら先に回答し、作業・委任を始めない。
+- 複数タスク・工程の作業は着手前にtask-orchestration-from-parent skillを読み従う。読込済みなら再読不要（要約後は読み直す）。質問・数分の単発修正は対象外。
 - 作業はまず独立した小単位へ分解する。入力・出力・受入条件と検証方法を固定できる読み取り・探索・実装・レビュー・保存後の再検証は、実行条件を満たせば委任する。依存しない作業は入出力・許可パスが重ならない場合に並列化する。
 - 委任前に目的・入力・出力・受入条件・許可範囲を固定する。親は分解・統合・最終判定を担う。
 - 実際の委任を判断するときは、詳細を/Users/sawairikeisuke/.agents/references/delegate-policy.md と/Users/sawairikeisuke/.agents/references/delegate-flow.md で読む。毎ターン全文を読むのは不要。
