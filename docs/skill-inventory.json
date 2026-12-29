@@ -642,6 +642,32 @@
       }
     },
     {
+      "name": "nas-access",
+      "directory": "nas-access",
+      "origin": "unknown",
+      "source": null,
+      "category": "infrastructure",
+      "trigger": "MacからNASのSMB共有Gを一時接続し、ファイルの確認、読み取り、承認済みの追加や修正を行うときに使う。",
+      "responsibility": "MacからNASのSMB共有Gを一時接続し、読み取りと承認済みの書き込みを使い分ける。",
+      "related": null,
+      "conflicts": null,
+      "updatePolicy": "接続条件の変更時は模擬試験で確認する。",
+      "status": "unknown",
+      "version": null,
+      "verification": {
+        "skillFile": "skills/nas-access/SKILL.md",
+        "nameEvidence": "frontmatter.name",
+        "triggerEvidence": "frontmatter.description",
+        "responsibilityEvidence": "SKILL.md の手順",
+        "categoryEvidence": "接続先と操作対象",
+        "provenance": null,
+        "relationshipEvidence": "単独で利用可能。",
+        "conflictEvidence": "未確認。",
+        "lifecycleEvidence": "実機での利用は未確認。",
+        "reviewedAt": "2026-12-29"
+      }
+    },
+    {
       "name": "planning-a11y-improvement",
       "directory": "planning-a11y-improvement",
       "origin": "external",
