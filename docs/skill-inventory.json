@@ -812,6 +812,32 @@
       }
     },
     {
+      "name": "raspi-access",
+      "directory": "raspi-access",
+      "origin": "unknown",
+      "source": null,
+      "category": "infrastructure",
+      "trigger": "MacからRaspberry Pi（raspi）にSSH接続し、接続先の確認、状態調査、承認済みのリモート操作を行うときに使う。",
+      "responsibility": "MacからPiへのSSH接続と接続先確認を扱う。",
+      "related": null,
+      "conflicts": null,
+      "updatePolicy": "接続条件の変更時は模擬試験で確認する。",
+      "status": "unknown",
+      "version": null,
+      "verification": {
+        "skillFile": "skills/raspi-access/SKILL.md",
+        "nameEvidence": "frontmatter.name",
+        "triggerEvidence": "frontmatter.description",
+        "responsibilityEvidence": "SKILL.md の手順",
+        "categoryEvidence": "接続先と操作対象",
+        "provenance": null,
+        "relationshipEvidence": "単独で利用可能。",
+        "conflictEvidence": "未確認。",
+        "lifecycleEvidence": "実機での利用は未確認。",
+        "reviewedAt": "2026-12-29"
+      }
+    },
+    {
       "name": "reviewing-a11y",
       "directory": "reviewing-a11y",
       "routing": {
